@@ -956,10 +956,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           Live Logs
         </button>
-        <button class="btn btn-secondary" id="SyncHistoryBtn" onclick="syncWatiHistory()" title="Fetch all past orders & messages from WATI">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          <span id="SyncBtnText">Sync Past History</span>
-        </button>
         <button class="btn btn-secondary" onclick="openTestModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
           Send Test
@@ -1997,37 +1993,6 @@
       pageSize = parseInt(val, 10) || 50;
       currentPage = 1;
       loadData();
-    }
-
-    async function syncWatiHistory() {
-      const btn = document.getElementById('SyncHistoryBtn');
-      const btnText = document.getElementById('SyncBtnText');
-      if (!confirm('Sync full historical messages from WATI API now? This will restore all past messages.')) return;
-
-      try {
-        btn.disabled = true;
-        btnText.textContent = 'Syncing WATI History...';
-        btn.style.opacity = '0.7';
-
-        const res = await fetch('/api/dashboard/sync-history', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() }
-        });
-        const data = await res.json();
-        if (data.status === 'success') {
-          alert(`Sync complete! Added ${data.addedCount} new records. Total in database: ${data.totalMessages}.`);
-          currentPage = 1;
-          loadDashboard();
-        } else {
-          alert(`Sync failed: ${data.error || 'Unknown error'}`);
-        }
-      } catch (err) {
-        alert(`Error syncing: ${err.message}`);
-      } finally {
-        btn.disabled = false;
-        btnText.textContent = 'Sync Past History';
-        btn.style.opacity = '1';
-      }
     }
 
     async function updateAutomation(key, val) {

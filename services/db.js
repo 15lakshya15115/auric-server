@@ -274,16 +274,17 @@ function getGroupedOrders({ limit = 50, offset = 0, status, search } = {}) {
     }
   }
 
-  // Incorporate scheduled jobs from jobs.json (e.g. Next-day 11 AM Milling Drip)
+  // Incorporate scheduled jobs from jobs.json (e.g. 8-Day Delivery Feedback)
   for (const j of jobs) {
     const key = j.orderId || j.phone;
+    const jobStage = j.stage || 'order_feedback';
     if (ordersMap.has(key)) {
       const ord = ordersMap.get(key);
-      if (!ord.stages['milling_started'] || ord.stages['milling_started'].status === 'scheduled') {
-        ord.stages['milling_started'] = {
+      if (!ord.stages[jobStage] || ord.stages[jobStage].status === 'scheduled') {
+        ord.stages[jobStage] = {
           orderId: j.orderId,
-          stage: 'milling_started',
-          stageLabel: 'Fresh Milling Drip',
+          stage: jobStage,
+          stageLabel: STAGE_LABELS[jobStage] || jobStage,
           status: j.status === 'pending' ? 'scheduled' : j.status,
           scheduledAt: j.scheduledAt,
           createdAt: j.createdAt,
@@ -397,7 +398,7 @@ function getDashboardStats() {
 }
 
 // ==========================================
-// 3. Scheduled Jobs (for 11:00 AM IST Milling Drip)
+// 3. Scheduled Jobs (for 8-Day Delivery Feedback)
 // ==========================================
 function readJobs() {
   try {
@@ -418,7 +419,7 @@ function writeJobs(jobs) {
   }
 }
 
-function addJob({ orderId, customerName, phone, templateName, parameters = [], scheduledAt }) {
+function addJob({ orderId, customerName, phone, templateName, stage = 'order_feedback', parameters = [], scheduledAt }) {
   const jobs = readJobs();
   const id = `job_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const newJob = {
@@ -427,6 +428,7 @@ function addJob({ orderId, customerName, phone, templateName, parameters = [], s
     customerName: String(customerName || 'Customer'),
     phone: String(phone || ''),
     templateName: String(templateName || ''),
+    stage: String(stage || 'order_feedback'),
     parameters,
     scheduledAt: Number(scheduledAt),
     status: 'pending',
@@ -445,7 +447,7 @@ function addJob({ orderId, customerName, phone, templateName, parameters = [], s
     customerName,
     phone,
     templateName,
-    stage: 'milling_started',
+    stage: newJob.stage,
     status: 'scheduled',
     scheduledAt
   });

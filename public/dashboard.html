@@ -1042,7 +1042,7 @@
           </div>
         </div>
         <div class="stat-value" id="StatScheduled">0</div>
-        <div class="stat-sub">Queued for 11:00 AM Milling</div>
+        <div class="stat-sub">Queued for 8-Day Delivery Feedback</div>
       </div>
 
       <div class="stat-card">
@@ -1107,7 +1107,7 @@
             </div>
             <div>
               <div class="toggle-title">Delivered & Feedback</div>
-              <div class="toggle-template">feedback_new (On Delivery)</div>
+              <div class="toggle-template">feedback_new (After 8 Days / Delivery)</div>
             </div>
           </div>
           <label class="switch">
@@ -1490,7 +1490,7 @@
           } else if (ord.overallStatus === 'read') {
             statusBadge = `<span class="status-badge status-read">${ICONS.read} Read</span>`;
           } else if (ord.overallStatus === 'scheduled') {
-            statusBadge = `<span class="status-badge status-scheduled">${ICONS.scheduled} Milling Queued</span>`;
+            statusBadge = `<span class="status-badge status-scheduled">${ICONS.scheduled} Feedback Queued</span>`;
           } else if (ord.overallStatus === 'failed') {
             statusBadge = `<span class="status-badge status-failed">${ICONS.failed} Failed</span>`;
           } else {
@@ -1671,7 +1671,7 @@
           title: '3. Delivered & Feedback',
           icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
           template: 'feedback_new',
-          desc: 'Delivered review & Google rating link'
+          desc: 'Auto-sent 8 days after order confirmed'
         }
       ];
 

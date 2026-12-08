@@ -12,7 +12,7 @@ const DASHBOARD_PIN = process.env.DASHBOARD_PIN || 'auric2026';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Start Background Scheduler (for 11:00 AM IST Milling Drips)
+// Start Background Scheduler (for 8-Day Delivery Feedback)
 initScheduler();
 
 // ==========================================
@@ -216,7 +216,7 @@ app.get('/health', (req, res) => {
 });
 
 // ==========================================
-// 3. Webhook: Order Created (Instant Order Confirmation)
+// 3. Webhook: Order Created (Instant Confirm + 8-Day Delivery Feedback)
 // ==========================================
 app.post('/webhooks/shopify/orders-create', async (req, res) => {
   try {
@@ -301,6 +301,28 @@ app.post('/webhooks/shopify/orders-create', async (req, res) => {
           failureReason: err.friendlyReason || err.message
         });
       }
+    }
+
+    // 2. Schedule Delivery & Feedback Message (8 Days after Order Confirmed)
+    const feedbackTemplate = process.env.TEMPLATE_DELIVERY_FEEDBACK || 'feedback_new';
+    const orderDate = order.created_at ? new Date(order.created_at) : new Date();
+    const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
+    const scheduledTime = orderDate.getTime() + EIGHT_DAYS_MS;
+
+    if (db.isJobScheduled(orderNumber, feedbackTemplate) || db.hasMessageBeenSent(orderNumber, 'order_feedback')) {
+      addLog(`[Shopify Webhook] 8-Day feedback job already scheduled/sent for ${orderNumber}. Skipping.`);
+    } else {
+      db.addJob({
+        orderId: orderNumber,
+        customerName,
+        phone,
+        templateName: feedbackTemplate,
+        stage: 'order_feedback',
+        parameters: [],
+        scheduledAt: scheduledTime
+      });
+      const scheduledDateIST = new Date(scheduledTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      addLog(`[SCHEDULED] 8-Day Delivery Feedback scheduled for Order ${orderNumber} at: ${scheduledDateIST} (IST)`);
     }
 
   } catch (error) {

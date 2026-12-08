@@ -216,7 +216,7 @@ app.get('/health', (req, res) => {
 });
 
 // ==========================================
-// 3. Webhook: Order Created (Instant Confirm + Next-Day 11 AM Milling Drip)
+// 3. Webhook: Order Created (Instant Order Confirmation)
 // ==========================================
 app.post('/webhooks/shopify/orders-create', async (req, res) => {
   try {
@@ -301,26 +301,6 @@ app.post('/webhooks/shopify/orders-create', async (req, res) => {
           failureReason: err.friendlyReason || err.message
         });
       }
-    }
-
-    // 2. Schedule Next-Day 11:00 AM IST Milling Drip
-    const millingTemplate = process.env.TEMPLATE_MILLING_STARTED || 'fresh_milling_started_new';
-    const orderDate = order.created_at ? new Date(order.created_at) : new Date();
-    const scheduledTime = getNextDay11AM_IST(orderDate);
-
-    if (db.isJobScheduled(orderNumber, millingTemplate) || db.hasMessageBeenSent(orderNumber, 'milling_started')) {
-      addLog(`[Shopify Webhook] Milling job already scheduled/sent for ${orderNumber}. Skipping.`);
-    } else {
-      db.addJob({
-        orderId: orderNumber,
-        customerName,
-        phone,
-        templateName: millingTemplate,
-        parameters: [],
-        scheduledAt: scheduledTime
-      });
-      const scheduledDateIST = new Date(scheduledTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-      addLog(`[SCHEDULED] Milling message scheduled for Order ${orderNumber} at: ${scheduledDateIST} (IST)`);
     }
 
   } catch (error) {

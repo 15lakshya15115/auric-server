@@ -1086,22 +1086,6 @@
 
         <div class="toggle-item">
           <div class="toggle-label-wrap">
-            <div class="toggle-icon-wrap" style="background:#ecfdf5; color:#065f46;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </div>
-            <div>
-              <div class="toggle-title">Fresh Milling Started</div>
-              <div class="toggle-template">fresh_milling_started_new (Next Day 11 AM)</div>
-            </div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="Toggle_milling_started" onchange="updateAutomation('milling_started', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-item">
-          <div class="toggle-label-wrap">
             <div class="toggle-icon-wrap" style="background:#eff6ff; color:#1e40af;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
             </div>
@@ -1177,7 +1161,7 @@
               <th>Order #</th>
               <th>Customer</th>
               <th>Phone Number</th>
-              <th>4-Step Journey Progress</th>
+              <th>3-Step Journey Progress</th>
               <th>Overall Status</th>
               <th>Action</th>
             </tr>
@@ -1240,7 +1224,6 @@
         <label class="form-label">Template</label>
         <select id="TestTemplate" class="form-select">
           <option value="thank_you_new">Order Confirmed (thank_you_new)</option>
-          <option value="fresh_milling_started_new">Fresh Milling Started (fresh_milling_started_new)</option>
           <option value="order_shipped_new">Order Shipped (order_shipped_new)</option>
           <option value="feedback_new">Delivered & Feedback (feedback_new)</option>
         </select>
@@ -1369,7 +1352,7 @@
 
         // Automation Toggles
         if (data.automations) {
-          ['order_confirmed', 'milling_started', 'order_shipped', 'order_feedback'].forEach(key => {
+          ['order_confirmed', 'order_shipped', 'order_feedback'].forEach(key => {
             const el = document.getElementById(`Toggle_${key}`);
             if (el) el.checked = data.automations[key] !== false;
           });
@@ -1492,16 +1475,14 @@
           const cleanPhone = ord.phone ? ord.phone.replace(/\D/g, '') : '';
           const waChatLink = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
 
-          // 4 Steps Badges
+          // 3 Steps Badges
           const s1 = ord.stages.order_confirmed;
-          const s2 = ord.stages.milling_started;
-          const s3 = ord.stages.order_shipped;
-          const s4 = ord.stages.order_feedback;
+          const s2 = ord.stages.order_shipped;
+          const s3 = ord.stages.order_feedback;
 
-          const dot1 = s1 ? `<span class="step-dot completed" title="Order Confirmed: ${s1.status}">1. Confirmed ✔️</span>` : `<span class="step-dot" title="Awaiting Order Confirmation">1. Confirmed</span>`;
-          const dot2 = s2 ? (s2.status === 'scheduled' ? `<span class="step-dot scheduled" title="Milling Scheduled for Next Day 11 AM">2. Milling 🕒</span>` : `<span class="step-dot completed" title="Fresh Milling: ${s2.status}">2. Milling ✔️</span>`) : `<span class="step-dot" title="Milling Not Scheduled">2. Milling</span>`;
-          const dot3 = s3 ? `<span class="step-dot completed" title="Order Shipped: ${s3.status}">3. Shipped 🚚</span>` : `<span class="step-dot" title="Awaiting Dispatch">3. Shipped</span>`;
-          const dot4 = s4 ? `<span class="step-dot completed" title="Feedback & Review: ${s4.status}">4. Review ⭐</span>` : `<span class="step-dot" title="Awaiting Delivery">4. Review</span>`;
+          const dot1 = s1 ? `<span class="step-dot completed" title="Order Confirmed: ${s1.status}">1. Confirmed</span>` : `<span class="step-dot" title="Awaiting Order Confirmation">1. Confirmed</span>`;
+          const dot2 = s2 ? `<span class="step-dot completed" title="Order Shipped: ${s2.status}">2. Shipped</span>` : `<span class="step-dot" title="Awaiting Dispatch">2. Shipped</span>`;
+          const dot3 = s3 ? `<span class="step-dot completed" title="Feedback & Review: ${s3.status}">3. Review</span>` : `<span class="step-dot" title="Awaiting Delivery">3. Review</span>`;
 
           let statusBadge = '';
           if (ord.overallStatus === 'delivered') {
@@ -1539,7 +1520,6 @@
                   ${dot1}
                   ${dot2}
                   ${dot3}
-                  ${dot4}
                 </div>
               </td>
               <td>${statusBadge}</td>
@@ -1670,7 +1650,7 @@
       const cleanPhone = ord.phone ? ord.phone.replace(/\D/g, '') : '';
       const waChatLink = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
 
-      // 4 Stages Data
+      // 3 Stages Data
       const stagesConfig = [
         {
           key: 'order_confirmed',
@@ -1680,22 +1660,15 @@
           desc: 'Sent immediately on checkout'
         },
         {
-          key: 'milling_started',
-          title: '2. Fresh Milling Drip',
-          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
-          template: 'fresh_milling_started_new',
-          desc: 'Scheduled next day 11:00 AM IST'
-        },
-        {
           key: 'order_shipped',
-          title: '3. Order Shipped',
+          title: '2. Order Shipped',
           icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`,
           template: 'order_shipped_new',
           desc: 'Triggered when parcel is dispatched'
         },
         {
           key: 'order_feedback',
-          title: '4. Delivered & Feedback',
+          title: '3. Delivered & Feedback',
           icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
           template: 'feedback_new',
           desc: 'Delivered review & Google rating link'
